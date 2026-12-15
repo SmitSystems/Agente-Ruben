@@ -31,6 +31,7 @@ nav button.on{color:var(--ac);font-weight:700;background:color-mix(in srgb,var(-
 input,select{font:inherit;color:inherit;background:var(--cd);border:1px solid var(--ln);border-radius:10px;padding:10px 12px;flex:1 1 140px;min-width:0}
 input[type=checkbox]{flex:none;width:20px;height:20px;accent-color:var(--ac)}
 button.p,.r button{font:inherit;font-weight:600;background:var(--ac);color:var(--on);border:0;border-radius:10px;padding:10px 16px;cursor:pointer}
+.cal{grid-column:1;color:var(--ac);font-size:.85rem}
 .x{background:none;border:0;color:var(--mu);font-size:1.3rem;cursor:pointer;padding:0 6px}
 .pg{background:none;border:1px solid var(--ac);color:var(--ac);border-radius:8px;padding:4px 10px;font:inherit;font-size:.8rem;cursor:pointer}
 .ch{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
@@ -64,6 +65,10 @@ function eventos(){const e=[],t=hoy();
  S.pagos.forEach(p=>{e.push({t:p.t+(p.monto?' · '+money(p.monto):''),d:nextDay(p.dia,p.pagado),ico:'Pago'});if(p.corte)e.push({t:'Corte de '+p.t,d:nextDay(p.corte,null),ico:'Corte'})});
  return e.sort((a,b)=>a.d-b.d)}
 const fila=x=>{const n=dias(x.d);return `<li class="f ${tono(n)}"><b>${esc(x.t)}</b><span>${x.ico} · ${fmt(x.d)}${x.h?' · '+x.h:''}</span><em>${rel(n)}</em></li>`};
+const cal=(t,ini,fin,rr)=>`<a class="cal" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(t)}&dates=${ini}/${fin}&ctz=${Intl.DateTimeFormat().resolvedOptions().timeZone}${rr?'&recur='+encodeURIComponent('RRULE:'+rr):''}">Avisarme en el calendario</a>`;
+const gd=d=>ymd(d).replace(/-/g,''),gh=d=>gd(d)+'T'+p2(d.getHours())+p2(d.getMinutes())+'00';
+const calDia=(t,d,rr)=>cal(t,gd(d),gd(new Date(d.getFullYear(),d.getMonth(),d.getDate()+1)),rr);
+const calPago=p=>calDia('Pagar '+p.t,nextDay(p.dia,p.pagado),'FREQ=MONTHLY'+(p.dia>28?';BYMONTHDAY='+Array.from({length:p.dia-27},(_,i)=>28+i)+';BYSETPOS=-1':''));
 const del=(k,id)=>`<button class="x" data-a="del" data-i="${k}:${id}" aria-label="Borrar">×</button>`;
 const V={
 hoy:()=>{const ev=eventos().filter(x=>dias(x.d)<=14);
@@ -73,21 +78,21 @@ hoy:()=>{const ev=eventos().filter(x=>dias(x.d)<=14);
 <ul class="l">${S.tareas.map(t=>`<li class="t${t.h?' h':''}"><label><input type="checkbox" data-a="chk" data-i="${t.id}" ${t.h?'checked':''}>${esc(t.t)}</label>${del('tareas',t.id)}</li>`).join('')}</ul>`},
 agenda:()=>`<h1>Agenda</h1>
 <h2>Nueva cita</h2><form class="r" data-f="cita"><input name="t" placeholder="Cita (con quién o para qué)" required><input name="d" type="datetime-local" required><button>Agendar</button></form>
-<ul class="l">${S.citas.slice().sort((a,b)=>new Date(a.d)-new Date(b.d)).map(c=>`<li class="f"><b>${esc(c.t)}</b><span>${fmt(c.d)} · ${new Date(c.d).toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'})}</span>${del('citas',c.id)}</li>`).join('')||'<li class="vac">Sin citas.</li>'}</ul>
+<ul class="l">${S.citas.slice().sort((a,b)=>new Date(a.d)-new Date(b.d)).map(c=>`<li class="f"><b>${esc(c.t)}</b><span>${fmt(c.d)} · ${new Date(c.d).toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'})}</span>${cal(c.t,gh(new Date(c.d)),gh(new Date(+new Date(c.d)+36e5)))}${del('citas',c.id)}</li>`).join('')||'<li class="vac">Sin citas.</li>'}</ul>
 <h2>Fechas importantes</h2><form class="r" data-f="fecha"><input name="t" placeholder="Cumpleaños, vencimiento, trámite…" required><input name="d" type="date" required><label class="n"><input type="checkbox" name="rep"> Cada año</label><button>Guardar</button></form>
-<ul class="l">${S.fechas.map(f=>`<li class="f"><b>${esc(f.t)}</b><span>${fmt(f.d+'T00:00')}${f.rep?' · cada año':''}</span>${del('fechas',f.id)}</li>`).join('')||'<li class="vac">Sin fechas guardadas.</li>'}</ul>`,
+<ul class="l">${S.fechas.map(f=>`<li class="f"><b>${esc(f.t)}</b><span>${fmt(f.d+'T00:00')}${f.rep?' · cada año':''}</span>${calDia(f.t,new Date(f.d+'T00:00'),f.rep?'FREQ=YEARLY':'')}${del('fechas',f.id)}</li>`).join('')||'<li class="vac">Sin fechas guardadas.</li>'}</ul>`,
 pagos:()=>{const m=ym(hoy()),pend=S.pagos.filter(p=>!p.pagado[m]).reduce((s,p)=>s+(p.monto||0),0);
  return `<h1>Pagos y tarjetas</h1><p class="n">Pendiente este mes: <b>${money(pend)}</b></p>
 <form class="r" data-f="pago"><input name="t" placeholder="Nombre (Tarjeta Visa, Arriendo…)" required>
 <select name="tipo"><option>Tarjeta</option><option>Arriendo</option><option>Servicio</option><option>Otro</option></select>
 <input name="dia" type="number" min="1" max="31" placeholder="Día de pago" required><input name="corte" type="number" min="1" max="31" placeholder="Día de corte (tarjeta)"><input name="monto" type="number" min="0" placeholder="Valor (opcional)"><button>Agregar</button></form>
 <ul class="l">${S.pagos.map(p=>{const pg=p.pagado[m],n=dias(nextDay(p.dia,p.pagado));return `<li class="f ${pg?'':tono(n)}"><b>${esc(p.t)}${p.monto?' · '+money(p.monto):''}</b><span>${p.tipo} · paga el día ${p.dia}${p.corte?' · corte el día '+p.corte:''}</span>${pg?'<em>Pagado</em>':`<button class="pg" data-a="pagar" data-i="${p.id}">Marcar pagado</button>`}</li>`}).join('')||'<li class="vac">Aún no hay pagos.</li>'}</ul>
-<ul class="l" style="margin-top:8px">${S.pagos.map(p=>`<li class="n">${esc(p.t)} ${del('pagos',p.id)}</li>`).join('')}</ul>`},
+<ul class="l" style="margin-top:8px">${S.pagos.map(p=>`<li class="n">${esc(p.t)} ${calPago(p)} ${del('pagos',p.id)}</li>`).join('')}</ul>`},
 correo:()=>{if(!tok)return `<h1>Correo</h1><p class="n">Conecta tu Gmail para revisar la bandeja, detectar correos basura y enviarlos a la papelera. Nada se elimina sin tu confirmación.</p><button class="p" data-a="conectar">Conectar Gmail</button><p class="n">Antes, crea tu Client ID de Google (pasos en LEEME.txt) y pégalo en Ajustes.</p>`;
  return `<h1>Correo</h1><button class="p" data-a="revisar">${C.b?'Revisar de nuevo':'Revisar correos'}</button>${C.msg?`<p class="n">${esc(C.msg)}</p>`:''}`+
  (C.b?`<h2>Posible basura (${C.b.length})</h2><form data-f="limpiar"><ul class="l">${C.b.map(m=>`<li class="f"><label class="ck"><input type="checkbox" name="${m.id}" checked><span><b>${esc(m.as||'(sin asunto)')}</b><small>${esc(m.de)}</small></span></label></li>`).join('')}</ul><button class="p" style="margin-top:12px">Enviar seleccionados a la papelera</button></form>`:'')+
  (C.i?`<h2>Sin leer e importantes (${C.i.length})</h2><ul class="l">${C.i.map(m=>`<li class="f"><b>${esc(m.as||'(sin asunto)')}</b><span>${esc(m.de)}</span></li>`).join('')}</ul>`:'')},
-asistente:()=>`<h1>Asistente</h1><p class="n">Versión 1.7</p><p class="n">Pregúntame lo que necesites: planear tu semana, ordenar pagos, redactar mensajes o resolver un problema. Conozco tus citas, fechas, pagos y tareas. También guardo órdenes como «Recuérdame el jueves que tengo un almuerzo el viernes» o «Agéndame cita con el médico mañana a las 3 pm».</p>
+asistente:()=>`<h1>Asistente</h1><p class="n">Versión 1.8</p><p class="n">Pregúntame lo que necesites: planear tu semana, ordenar pagos, redactar mensajes o resolver un problema. Conozco tus citas, fechas, pagos y tareas. También guardo órdenes como «Recuérdame el jueves que tengo un almuerzo el viernes» o «Agéndame cita con el médico mañana a las 3 pm».</p>
 <div class="ch">${S.chat.map(m=>`<div class="${m.r}">${esc(m.c)}</div>`).join('')}${C.esp?'<div class="a">Pensando…</div>':''}</div>
 <form class="r" data-f="chat"><input name="q" placeholder="Escribe tu pregunta" required autocomplete="off"><button>Enviar</button><button type="button" data-a="mic">Hablar</button></form>`,
 ajustes:()=>`<h1>Ajustes</h1>
@@ -95,7 +100,7 @@ ajustes:()=>`<h1>Ajustes</h1>
 <h2>Preguntas abiertas (opcional, de pago)</h2><input data-c="key" type="password" placeholder="sk-ant-…" value="${esc(S.cfg.key)}"><p class="n">La clave se guarda solo en este dispositivo. Usa una con límite de gasto.</p>
 <h2>Modo altavoz</h2><label class="n"><input type="checkbox" data-k="voz" ${vozOn()?'checked':''}> Hablar las respuestas y escucharme por voz</label><div class="r" style="margin-top:8px"><button class="p" data-a="probar">Probar voz</button></div>
 <h2>Al abrir la app</h2><label class="n"><input type="checkbox" data-k="sal" ${S.cfg.sal!=='0'?'checked':''}> Preguntarme qué quiero hacer cada vez que abra la app</label>
-<h2>Avisos</h2><button class="p" data-a="notif">Activar avisos</button><p class="n">Los avisos salen cuando abres la app. Para recordatorios con la app cerrada se necesita un servidor.</p>
+<h2>Avisos</h2><button class="p" data-a="notif">Activar avisos</button><p class="n">Los avisos salen cuando abres la app. Para que el teléfono te avise con la app cerrada, usa «Avisarme en el calendario» en Agenda o Pagos.</p>
 <h2>Respaldo</h2><div class="r"><button class="p" data-a="exp">Exportar</button><button class="p" data-a="imp">Importar</button></div><input type="file" id="imp" accept=".json" hidden>`};
 const NAV=[['hoy','Hoy'],['agenda','Agenda'],['pagos','Pagos'],['correo','Correo'],['asistente','Asistente'],['ajustes','Ajustes']];
 function render(){$('#nav').innerHTML=NAV.map(([k,n])=>`<button data-a="go" data-i="${k}" class="${k==V0?'on':''}">${n}</button>`).join('');$('#v').innerHTML=V[V0]()}
@@ -192,7 +197,11 @@ document.addEventListener('change',e=>{const t=e.target;if(t.dataset.c){S.cfg[t.
 function avisar(){if(!('Notification'in window)||Notification.permission!='granted')return;const k=hoy().toDateString();if(S.cfg.av==k)return;
  const p=eventos().filter(x=>dias(x.d)<=1);if(!p.length)return;S.cfg.av=k;save();
  navigator.serviceWorker.ready.then(r=>r.showNotification('Mi Agente',{body:p.slice(0,4).map(x=>x.t+' · '+rel(dias(x.d))).join('\n'),icon:'icon-192.png'}))}
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+if('serviceWorker'in navigator){const sw=navigator.serviceWorker,antes=sw.controller;let nueva=0;
+ sw.addEventListener('controllerchange',()=>{if(!antes||nueva)return;nueva=1;
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='hidden')location.reload()})});
+ sw.register('sw.js',{updateViaCache:'none'}).then(r=>{const ver=()=>r.update().catch(()=>{});
+  addEventListener('online',ver);document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible')ver()})}).catch(()=>{})}
 render();avisar();saludo();setInterval(avisar,36e5);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible')saludo()});
 document.addEventListener('keydown',e=>{if(e.key=='Escape')$('#ov').hidden=true});

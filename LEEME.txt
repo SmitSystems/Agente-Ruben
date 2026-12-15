@@ -1,4 +1,4 @@
-MI AGENTE (versión 1.7)
+MI AGENTE (versión 1.8)
 Tareas, citas, fechas importantes, pagos y tarjetas, correo y asistente en una app instalable.
 
 1. SUBIR A GITHUB
@@ -47,6 +47,9 @@ Está activado por defecto. El agente dice en voz alta la pregunta de bienvenida
 - El agente habla por el altavoz normal del teléfono, con el volumen de multimedia. Una app web no puede forzar el altavoz si tienes audífonos conectados.
 
 8. LIMITACIONES
-- Los avisos de citas y pagos salen cuando abres la app. Para recordatorios con la app cerrada se necesita un servidor.
+- Los avisos de la app salen cuando la abres. Para que el teléfono avise con la app cerrada, toca "Avisarme en el calendario" en cada cita, fecha o pago y pulsa Guardar en Google Calendar.
+- Sin internet funcionan las tareas, citas, pagos y órdenes escritas. Gmail, el calendario de Google, el dictado y las preguntas abiertas necesitan conexión.
+- Se actualiza sola desde GitHub Pages cuando hay internet; la versión nueva se ve al salir y volver a entrar.
+- Una app web no puede mostrarse encima de otras apps.
 - Los datos se guardan en cada dispositivo. Para pasarlos de uno a otro usa Ajustes, Exportar e Importar.
 - Gmail pide volver a conectar cada vez que abres la app.

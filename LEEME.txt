@@ -1,0 +1,52 @@
+MI AGENTE (versión 1.7)
+Tareas, citas, fechas importantes, pagos y tarjetas, correo y asistente en una app instalable.
+
+1. SUBIR A GITHUB
+Sube los 6 archivos a la raíz de tu repositorio, sin carpetas (igual que tus otras apps):
+index.html, sw.js, manifest.webmanifest, icon-192.png, icon-512.png e icon-maskable-512.png.
+Activa GitHub Pages para que la app tenga una dirección https.
+
+2. INSTALAR
+- PC (Chrome o Edge): abre la dirección y pulsa el ícono de instalar en la barra de direcciones.
+- Android (Chrome): menú de tres puntos, "Instalar app".
+- iPhone (Safari): botón Compartir, "Agregar a pantalla de inicio".
+
+3. QUÉ HACE CADA PANTALLA
+- Hoy: lo que viene en los próximos 14 días (citas, fechas, pagos y cortes) y tus tareas.
+- Agenda: citas con hora y fechas importantes (con opción "cada año").
+- Pagos: tarjetas (día de corte y día de pago), arriendo y servicios. Marca cada pago como pagado y el siguiente mes se programa solo.
+- Correo: revisa tu Gmail, propone los correos basura y los envía a la papelera solo cuando tú confirmas. En Gmail se pueden recuperar durante 30 días.
+- Asistente: guarda órdenes sin necesidad de clave, como «Recuérdame el jueves que tengo un almuerzo el viernes», «Agéndame cita con el médico mañana a las 3 pm» o «Tarea: llamar al banco». Para preguntas abiertas y consejos necesita la clave de Anthropic.
+- Ajustes: Client ID de Google, clave de Anthropic, avisos y respaldo.
+
+4. CONECTAR GMAIL (se hace una sola vez)
+a) Entra a console.cloud.google.com y crea un proyecto.
+b) Habilita la "Gmail API".
+c) En "Pantalla de consentimiento" elige tipo Externo, déjala en modo de prueba y agrega tu correo como usuario de prueba.
+d) En "Credenciales" crea un "ID de cliente de OAuth", tipo "Aplicación web".
+e) En "Orígenes autorizados de JavaScript" pon la dirección de tu GitHub Pages, por ejemplo https://tuusuario.github.io
+f) Copia el ID de cliente, pégalo en Ajustes y pulsa "Conectar Gmail" en la pantalla Correo.
+
+5. PREGUNTAS ABIERTAS (OPCIONAL, DE PAGO)
+Crea una clave en console.anthropic.com, ponle un límite de gasto y pégala en Ajustes. Se guarda solo en el dispositivo donde la pegues.
+
+6. PREGUNTAR AL ABRIR O AL DESBLOQUEAR EL CELULAR
+Cada vez que abres la app, o vuelves a ella desde otra, aparece la pregunta "¿Qué quieres que haga por ti?" con atajos y un campo para escribir. Se puede apagar en Ajustes.
+Una app instalada no puede detectar por sí sola que desbloqueaste el celular. En Android se resuelve con una automatización gratuita:
+a) Instala MacroDroid desde Play Store.
+b) Crea una macro con el disparador "Dispositivo desbloqueado" (o "Pantalla encendida").
+c) Como acción elige "Abrir aplicación" y selecciona Mi Agente.
+d) Concede el permiso "Mostrar sobre otras aplicaciones" que pide MacroDroid. Sin ese permiso Android bloquea que se abra la app sola.
+En iPhone no existe un disparador de desbloqueo en Atajos, así que allí la pregunta sale al abrir la app.
+
+7. MODO ALTAVOZ
+Está activado por defecto. El agente dice en voz alta la pregunta de bienvenida y todas sus respuestas, y después de la pregunta de bienvenida abre el micrófono para escucharte. También puedes pulsar "Hablar" en cualquier momento. Se apaga en Ajustes, y ahí mismo hay un botón "Probar voz".
+- Funciona mejor en Chrome o Edge (PC y Android). En Firefox no hay dictado por voz. En iPhone el agente habla, pero el dictado depende de la versión de Safari.
+- Si la app se abre sola (por ejemplo con MacroDroid), el navegador puede impedir que hable hasta que toques la pantalla una vez. Entonces dice la pregunta apenas la toques.
+- El navegador pedirá permiso para el micrófono la primera vez. El dictado de Chrome necesita internet.
+- El agente habla por el altavoz normal del teléfono, con el volumen de multimedia. Una app web no puede forzar el altavoz si tienes audífonos conectados.
+
+8. LIMITACIONES
+- Los avisos de citas y pagos salen cuando abres la app. Para recordatorios con la app cerrada se necesita un servidor.
+- Los datos se guardan en cada dispositivo. Para pasarlos de uno a otro usa Ajustes, Exportar e Importar.
+- Gmail pide volver a conectar cada vez que abres la app.

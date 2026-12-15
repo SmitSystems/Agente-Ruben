@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mi Agente</title>
+<meta name="theme-color" content="#14241f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-maskable-512.png">
+<style>
+:root{--bg:#eef1ee;--cd:#fff;--ink:#14241f;--mu:#5d6d66;--ac:#0f766e;--on:#fff;--wa:#a85a00;--bd:#b3261e;--ln:#d3dcd6;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1815;--cd:#17241f;--ink:#e6efea;--mu:#93a59c;--ac:#4fd1b8;--on:#06251f;--wa:#f0b35a;--bd:#ff8a80;--ln:#2a3a34}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif;padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+main{max-width:720px;margin:auto;padding:calc(20px + env(safe-area-inset-top)) 18px 24px}
+h1{font:600 2rem/1.1 ui-serif,Georgia,serif;margin:.2em 0 .6em;text-transform:capitalize}
+h2{font-size:1rem;color:var(--mu);margin:1.6em 0 .5em;font-weight:600}
+nav{position:fixed;inset:auto 0 0;display:flex;background:var(--cd);border-top:1px solid var(--ln);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+nav button{flex:1;background:none;border:0;color:var(--mu);font:inherit;font-size:.76rem;padding:10px 2px;border-radius:10px;cursor:pointer}
+nav button.on{color:var(--ac);font-weight:700;background:color-mix(in srgb,var(--ac) 14%,transparent)}
+.l{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.f{display:grid;grid-template-columns:1fr auto;gap:0 12px;background:var(--cd);border-left:5px solid var(--ac);border-radius:12px;padding:10px 14px;align-items:center}
+.f.wa{border-color:var(--wa)}.f.bd{border-color:var(--bd)}
+.f b,.f span{grid-column:1}.f span,.f small{color:var(--mu);font-size:.85rem}
+.f em{grid-column:2;grid-row:1/3;font-style:normal;font-weight:600;font-size:.85rem}
+.f.wa em{color:var(--wa)}.f.bd em{color:var(--bd)}
+.f .x{grid-column:2;grid-row:1/3}
+.t{display:flex;justify-content:space-between;align-items:center;background:var(--cd);border-radius:12px;padding:8px 14px}
+.t label{display:flex;gap:10px;align-items:center;flex:1}.t.h label{text-decoration:line-through;color:var(--mu)}
+.ck{display:flex;gap:10px;grid-column:1/3;align-items:flex-start}.ck span{display:grid}
+.vac,.n{color:var(--mu);font-size:.9rem}
+.r{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+input,select{font:inherit;color:inherit;background:var(--cd);border:1px solid var(--ln);border-radius:10px;padding:10px 12px;flex:1 1 140px;min-width:0}
+input[type=checkbox]{flex:none;width:20px;height:20px;accent-color:var(--ac)}
+button.p,.r button{font:inherit;font-weight:600;background:var(--ac);color:var(--on);border:0;border-radius:10px;padding:10px 16px;cursor:pointer}
+.x{background:none;border:0;color:var(--mu);font-size:1.3rem;cursor:pointer;padding:0 6px}
+.pg{background:none;border:1px solid var(--ac);color:var(--ac);border-radius:8px;padding:4px 10px;font:inherit;font-size:.8rem;cursor:pointer}
+.ch{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.ch div{max-width:88%;padding:10px 14px;border-radius:14px;white-space:pre-wrap}
+.ch .u{align-self:flex-end;background:var(--ac);color:var(--on)}.ch .a{background:var(--cd)}
+.ov{position:fixed;inset:0;background:rgba(10,20,17,.82);display:grid;place-items:center;padding:18px;z-index:9}.ov[hidden]{display:none}.ov>div{background:var(--cd);border-radius:20px;padding:22px;max-width:460px;width:100%}.ov h2{margin:0 0 10px;font:600 1.5rem/1.2 ui-serif,Georgia,serif;color:var(--ink)}.ov .q{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.ov .pg{padding:8px 14px;font-size:.9rem}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+@media(min-width:900px){nav{inset:0 auto 0 0;width:160px;flex-direction:column;border-top:0;border-right:1px solid var(--ln);padding:24px 8px}nav button{text-align:left;padding:12px}body{padding:0 0 0 160px}}
+</style></head>
+<body><nav id="nav"></nav><main id="v"></main><div id="ov" class="ov" hidden></div>
+<script>
+const $=s=>document.querySelector(s),K='ag1';
+let S=JSON.parse(localStorage.getItem(K)||'null')||{tareas:[],citas:[],fechas:[],pagos:[],cfg:{},chat:[]},V0='hoy',C={},tok=null;
+const save=()=>localStorage.setItem(K,JSON.stringify(S));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const day0=d=>{d=new Date(d);d.setHours(0,0,0,0);return d};
+const hoy=()=>day0(new Date());
+const dias=d=>Math.round((day0(d)-hoy())/864e5);
+const fmt=d=>new Date(d).toLocaleDateString('es-CO',{weekday:'short',day:'numeric',month:'short'});
+const ym=d=>d.getFullYear()+'-'+(d.getMonth()+1);
+const mk=(y,m,dia)=>new Date(y,m,Math.min(dia,new Date(y,m+1,0).getDate()));
+const money=n=>'$'+Number(n).toLocaleString('es-CO');
+const rel=n=>n<0?`vencido hace ${-n} d`:n==0?'hoy':n==1?'mañana':`en ${n} días`;
+const tono=n=>n<0?'bd':n<=3?'wa':'';
+function nextDay(dia,paid){const t=hoy();let d=mk(t.getFullYear(),t.getMonth(),dia);
+ if(paid){if(paid[ym(d)])d=mk(t.getFullYear(),t.getMonth()+1,dia)}else if(d<t)d=mk(t.getFullYear(),t.getMonth()+1,dia);return d}
+function eventos(){const e=[],t=hoy();
+ S.citas.forEach(c=>{const d=new Date(c.d);if(day0(d)>=t)e.push({t:c.t,d,ico:'Cita',h:d.toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'})})});
+ S.fechas.forEach(f=>{const b=new Date(f.d+'T00:00');let d=b;if(f.rep){d=mk(t.getFullYear(),b.getMonth(),b.getDate());if(d<t)d=mk(t.getFullYear()+1,b.getMonth(),b.getDate())}if(d>=t)e.push({t:f.t,d,ico:'Fecha'})});
+ S.pagos.forEach(p=>{e.push({t:p.t+(p.monto?' · '+money(p.monto):''),d:nextDay(p.dia,p.pagado),ico:'Pago'});if(p.corte)e.push({t:'Corte de '+p.t,d:nextDay(p.corte,null),ico:'Corte'})});
+ return e.sort((a,b)=>a.d-b.d)}
+const fila=x=>{const n=dias(x.d);return `<li class="f ${tono(n)}"><b>${esc(x.t)}</b><span>${x.ico} · ${fmt(x.d)}${x.h?' · '+x.h:''}</span><em>${rel(n)}</em></li>`};
+const del=(k,id)=>`<button class="x" data-a="del" data-i="${k}:${id}" aria-label="Borrar">×</button>`;
+const V={
+hoy:()=>{const ev=eventos().filter(x=>dias(x.d)<=14);
+ return `<h1>${new Date().toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long'})}</h1>
+<h2>Lo que viene en 14 días</h2><ul class="l">${ev.map(fila).join('')||'<li class="vac">No hay nada próximo. Agrega citas, fechas o pagos.</li>'}</ul>
+<h2>Tareas</h2><form class="r" data-f="tarea"><input name="t" placeholder="Nueva tarea" required><button>Agregar</button></form>
+<ul class="l">${S.tareas.map(t=>`<li class="t${t.h?' h':''}"><label><input type="checkbox" data-a="chk" data-i="${t.id}" ${t.h?'checked':''}>${esc(t.t)}</label>${del('tareas',t.id)}</li>`).join('')}</ul>`},
+agenda:()=>`<h1>Agenda</h1>
+<h2>Nueva cita</h2><form class="r" data-f="cita"><input name="t" placeholder="Cita (con quién o para qué)" required><input name="d" type="datetime-local" required><button>Agendar</button></form>
+<ul class="l">${S.citas.slice().sort((a,b)=>new Date(a.d)-new Date(b.d)).map(c=>`<li class="f"><b>${esc(c.t)}</b><span>${fmt(c.d)} · ${new Date(c.d).toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'})}</span>${del('citas',c.id)}</li>`).join('')||'<li class="vac">Sin citas.</li>'}</ul>
+<h2>Fechas importantes</h2><form class="r" data-f="fecha"><input name="t" placeholder="Cumpleaños, vencimiento, trámite…" required><input name="d" type="date" required><label class="n"><input type="checkbox" name="rep"> Cada año</label><button>Guardar</button></form>
+<ul class="l">${S.fechas.map(f=>`<li class="f"><b>${esc(f.t)}</b><span>${fmt(f.d+'T00:00')}${f.rep?' · cada año':''}</span>${del('fechas',f.id)}</li>`).join('')||'<li class="vac">Sin fechas guardadas.</li>'}</ul>`,
+pagos:()=>{const m=ym(hoy()),pend=S.pagos.filter(p=>!p.pagado[m]).reduce((s,p)=>s+(p.monto||0),0);
+ return `<h1>Pagos y tarjetas</h1><p class="n">Pendiente este mes: <b>${money(pend)}</b></p>
+<form class="r" data-f="pago"><input name="t" placeholder="Nombre (Tarjeta Visa, Arriendo…)" required>
+<select name="tipo"><option>Tarjeta</option><option>Arriendo</option><option>Servicio</option><option>Otro</option></select>
+<input name="dia" type="number" min="1" max="31" placeholder="Día de pago" required><input name="corte" type="number" min="1" max="31" placeholder="Día de corte (tarjeta)"><input name="monto" type="number" min="0" placeholder="Valor (opcional)"><button>Agregar</button></form>
+<ul class="l">${S.pagos.map(p=>{const pg=p.pagado[m],n=dias(nextDay(p.dia,p.pagado));return `<li class="f ${pg?'':tono(n)}"><b>${esc(p.t)}${p.monto?' · '+money(p.monto):''}</b><span>${p.tipo} · paga el día ${p.dia}${p.corte?' · corte el día '+p.corte:''}</span>${pg?'<em>Pagado</em>':`<button class="pg" data-a="pagar" data-i="${p.id}">Marcar pagado</button>`}</li>`}).join('')||'<li class="vac">Aún no hay pagos.</li>'}</ul>
+<ul class="l" style="margin-top:8px">${S.pagos.map(p=>`<li class="n">${esc(p.t)} ${del('pagos',p.id)}</li>`).join('')}</ul>`},
+correo:()=>{if(!tok)return `<h1>Correo</h1><p class="n">Conecta tu Gmail para revisar la bandeja, detectar correos basura y enviarlos a la papelera. Nada se elimina sin tu confirmación.</p><button class="p" data-a="conectar">Conectar Gmail</button><p class="n">Antes, crea tu Client ID de Google (pasos en LEEME.txt) y pégalo en Ajustes.</p>`;
+ return `<h1>Correo</h1><button class="p" data-a="revisar">${C.b?'Revisar de nuevo':'Revisar correos'}</button>${C.msg?`<p class="n">${esc(C.msg)}</p>`:''}`+
+ (C.b?`<h2>Posible basura (${C.b.length})</h2><form data-f="limpiar"><ul class="l">${C.b.map(m=>`<li class="f"><label class="ck"><input type="checkbox" name="${m.id}" checked><span><b>${esc(m.as||'(sin asunto)')}</b><small>${esc(m.de)}</small></span></label></li>`).join('')}</ul><button class="p" style="margin-top:12px">Enviar seleccionados a la papelera</button></form>`:'')+
+ (C.i?`<h2>Sin leer e importantes (${C.i.length})</h2><ul class="l">${C.i.map(m=>`<li class="f"><b>${esc(m.as||'(sin asunto)')}</b><span>${esc(m.de)}</span></li>`).join('')}</ul>`:'')},
+asistente:()=>`<h1>Asistente</h1><p class="n">Versión 1.7</p><p class="n">Pregúntame lo que necesites: planear tu semana, ordenar pagos, redactar mensajes o resolver un problema. Conozco tus citas, fechas, pagos y tareas. También guardo órdenes como «Recuérdame el jueves que tengo un almuerzo el viernes» o «Agéndame cita con el médico mañana a las 3 pm».</p>
+<div class="ch">${S.chat.map(m=>`<div class="${m.r}">${esc(m.c)}</div>`).join('')}${C.esp?'<div class="a">Pensando…</div>':''}</div>
+<form class="r" data-f="chat"><input name="q" placeholder="Escribe tu pregunta" required autocomplete="off"><button>Enviar</button><button type="button" data-a="mic">Hablar</button></form>`,
+ajustes:()=>`<h1>Ajustes</h1>
+<h2>Gmail</h2><input data-c="cid" placeholder="Client ID de Google" value="${esc(S.cfg.cid)}">
+<h2>Preguntas abiertas (opcional, de pago)</h2><input data-c="key" type="password" placeholder="sk-ant-…" value="${esc(S.cfg.key)}"><p class="n">La clave se guarda solo en este dispositivo. Usa una con límite de gasto.</p>
+<h2>Modo altavoz</h2><label class="n"><input type="checkbox" data-k="voz" ${vozOn()?'checked':''}> Hablar las respuestas y escucharme por voz</label><div class="r" style="margin-top:8px"><button class="p" data-a="probar">Probar voz</button></div>
+<h2>Al abrir la app</h2><label class="n"><input type="checkbox" data-k="sal" ${S.cfg.sal!=='0'?'checked':''}> Preguntarme qué quiero hacer cada vez que abra la app</label>
+<h2>Avisos</h2><button class="p" data-a="notif">Activar avisos</button><p class="n">Los avisos salen cuando abres la app. Para recordatorios con la app cerrada se necesita un servidor.</p>
+<h2>Respaldo</h2><div class="r"><button class="p" data-a="exp">Exportar</button><button class="p" data-a="imp">Importar</button></div><input type="file" id="imp" accept=".json" hidden>`};
+const NAV=[['hoy','Hoy'],['agenda','Agenda'],['pagos','Pagos'],['correo','Correo'],['asistente','Asistente'],['ajustes','Ajustes']];
+function render(){$('#nav').innerHTML=NAV.map(([k,n])=>`<button data-a="go" data-i="${k}" class="${k==V0?'on':''}">${n}</button>`).join('');$('#v').innerHTML=V[V0]()}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition,vozOn=()=>S.cfg.voz!=='0';let pend=null,rec=null;
+function hablar(t,fin){if(!vozOn()||!('speechSynthesis'in window))return;speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance(t.replace(/[«»*_#]/g,'').replace(/\s+/g,' '));u.lang='es-CO';
+ const v=speechSynthesis.getVoices().find(x=>/^es[-_]/i.test(x.lang));if(v)u.voice=v;
+ let ok=0;u.onstart=()=>{ok=1;pend=null};u.onend=()=>{if(fin)fin()};speechSynthesis.speak(u);
+ setTimeout(()=>{if(!ok)pend={t,fin}},900)}
+document.addEventListener('pointerdown',()=>{if(pend){const p=pend;pend=null;hablar(p.t,p.fin)}});
+function ind(){document.querySelectorAll('[data-a=mic]').forEach(b=>b.textContent=C.escu?'Escuchando…':'Hablar')}
+function escuchar(cb){if(!SR||!vozOn())return;try{rec&&rec.abort()}catch(e){}
+ rec=new SR();rec.lang='es-CO';rec.interimResults=false;rec.onresult=e=>cb(e.results[0][0].transcript);
+ rec.onerror=rec.onend=()=>{C.escu=0;ind()};try{rec.start();C.escu=1;ind()}catch(e){}}
+const oyente=t=>{if(!$('#ov').hidden)F.saludo({q:t});else{V0='asistente';render();preguntar(t)}};
+let lastSal=0;
+function saludo(){if(S.cfg.sal==='0'||Date.now()-lastSal<3e4)return;lastSal=Date.now();
+ const n=eventos().filter(x=>dias(x.d)<=1).length;
+ $('#ov').innerHTML=`<div role="dialog" aria-modal="true" aria-labelledby="st"><h2 id="st">¿Qué quieres que haga por ti?</h2>${n?`<p class="n">Hay ${n} por atender hoy, mañana o vencidos.</p>`:''}
+<form class="r" data-f="saludo"><input name="q" placeholder="Escríbelo aquí" autocomplete="off"><button>Enviar</button></form>
+<div class="q">${[['hoy','Ver mi día'],['pagos','Pagos y cortes'],['correo','Revisar correo'],['agenda','Agendar cita']].map(([k,t])=>`<button class="pg" data-a="ir" data-i="${k}">${t}</button>`).join('')}<button class="pg" data-a="mic">Hablar</button><button class="pg" data-a="cerrar">Ahora no</button></div></div>`;
+ $('#ov').hidden=false;
+ hablar('¿Qué quieres que haga por ti?'+(n?' Hay '+n+(n==1?' cosa':' cosas')+' por atender hoy, mañana o vencidas.':''),()=>{if(!$('#ov').hidden)escuchar(oyente)})}
+const add=(k,o)=>{S[k].push({id:uid(),...o});save();render()};
+const G=(p,o={})=>fetch('https://gmail.googleapis.com/gmail/v1/users/me/'+p,{...o,headers:{Authorization:'Bearer '+tok,'Content-Type':'application/json'}}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
+async function lista(q,n){const r=await G('messages?maxResults='+n+'&q='+encodeURIComponent(q));return Promise.all((r.messages||[]).map(async m=>{const x=await G('messages/'+m.id+'?format=metadata&metadataHeaders=From&metadataHeaders=Subject'),h=k=>(x.payload.headers.find(y=>y.name==k)||{}).value||'';return{id:m.id,de:h('From'),as:h('Subject')}}))}
+function resumen(){return{proximos:eventos().slice(0,15).map(x=>({t:x.t,tipo:x.ico,fecha:new Date(x.d).toISOString().slice(0,10)})),tareas_pendientes:S.tareas.filter(t=>!t.h).map(t=>t.t)}}
+const WD=['domingo','lunes','martes','miercoles','jueves','viernes','sabado'],MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const p2=n=>String(n).padStart(2,'0'),ymd=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+const fl=d=>d.toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long'});
+const RD=/\b(?:para\s+)?(?:el\s+)?(?:dia\s+)?(pasado manana|(?<!la )manana|hoy|domingo|lunes|martes|miercoles|jueves|viernes|sabado)\b|\b(?:para\s+)?el\s+(?:dia\s+)?(\d{1,2})(?!\s*(?::|am|pm))(?:\s+de\s+(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre))?\b/g;
+const RH=/\ba\s+las?\s+(\d{1,2})(?::(\d{2}))?\s*(am|pm|de la manana|de la tarde|de la noche)?|\b(\d{1,2})(?::(\d{2}))?\s*(am|pm)\b/;
+function comando(q){const n=norm(q);if(n.length!=q.length)return null;
+ const tr=/^\s*(?:(?:oye|hola|por favor|porfa|necesito que|quiero que|me puedes|me podrias|puedes|podrias|me)\b[\s,]*)*(recuerd\w*|record\w*|agend\w*|anot\w*|apunt\w*|program\w*|nueva tarea|tarea|cita|crea\w*|agrega\w*|anade\w*|pon\w*)\b/.exec(n);if(!tr)return null;
+ const t=hoy(),ds=[],mask=Array(n.length).fill(1),cut=(a,b)=>{for(let i=a;i<b;i++)mask[i]=0};cut(0,tr[0].length);let m;RD.lastIndex=0;
+ while(m=RD.exec(n)){cut(m.index,m.index+m[0].length);let d;const w=m[1];
+  if(w=='hoy')d=t;else if(w=='manana')d=new Date(t.getTime()+864e5);else if(w=='pasado manana')d=new Date(t.getTime()+1728e5);
+  else if(w){d=new Date(t);d.setDate(t.getDate()+((WD.indexOf(w)-t.getDay()+7)%7||7))}
+  else{const dia=+m[2],mes=m[3]?MES.indexOf(m[3]):t.getMonth();d=mk(t.getFullYear(),mes,dia);if(d<t)d=m[3]?mk(t.getFullYear()+1,mes,dia):mk(t.getFullYear(),mes+1,dia)}
+  ds.push(d)}
+ let hh=null;const th=RH.exec(n);
+ if(th){cut(th.index,th.index+th[0].length);let h=+(th[1]||th[4]);const mi=+(th[2]||th[5]||0),ap=th[3]||th[6]||'';
+  if(/pm|tarde|noche/.test(ap)&&h<12)h+=12;else if(!ap&&h>=1&&h<=6)h+=12;if(/am|manana/.test(ap)&&h==12)h=0;hh=[h,mi]}
+ for(const x of n.matchAll(/\b(que tengo|que hay|que debo|tengo|debo)\b/g))cut(x.index,x.index+x[0].length);
+ let title=q.split('').filter((c,i)=>mask[i]).join('').replace(/\s+/g,' ').replace(/^[\s,.:;¿¡-]+|[\s,.:;?!-]+$/g,'');
+ for(let i=0;i<3;i++)title=title.replace(/^(que|de|para|por|un|una|el|la|mi)\s+/i,'');
+ title=title.charAt(0).toUpperCase()+title.slice(1);
+ if(!title)return 'Con gusto. ¿Qué quieres que anote?';
+ if(!ds.length||/tarea/.test(tr[1])){S.tareas.push({id:uid(),t:title,h:false});return `¡Claro que sí! Agregué la tarea «${title}».`}
+ const ev=ds[ds.length-1],rec=/^(recuerd|record)/.test(tr[1])&&ds.length>1?ds[0]:null;
+ if(hh)S.citas.push({id:uid(),t:title,d:ymd(ev)+'T'+p2(hh[0])+':'+p2(hh[1])});else S.fechas.push({id:uid(),t:title,d:ymd(ev),rep:false});
+ if(rec)S.fechas.push({id:uid(),t:'Recordatorio: '+title,d:ymd(rec),rep:false});
+ return `¡Claro que sí! Guardé «${title}» para el ${fl(ev)}${hh?' a las '+new Date(2000,0,1,hh[0],hh[1]).toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'}):''}${rec?' y te dejé un recordatorio el '+fl(rec):''}.`.replace(/\.\.$/,'.')}
+const azar=a=>a[Math.floor(Math.random()*a.length)];
+function cortesia(q){const n=norm(q).replace(/[^a-zñ ]+/g,' ').replace(/\s+/g,' ').trim();
+ if(/^((ok|okey|okay|vale|listo|perfecto|genial|super|excelente|bueno|muy bien) )*((muchas|mil) )?gracias( (muy amable|por todo|por tu ayuda))?$/.test(n))return azar(['¡Con gusto!','Con mucho gusto. Aquí estoy para lo que necesites.','¡A la orden!','Es un placer ayudarte.']);
+ if(/^(ok|okey|okay|vale|listo|perfecto|genial|super|excelente|bueno|muy bien|de acuerdo|entendido)$/.test(n))return azar(['¡Con gusto! ¿Te ayudo en algo más?','Perfecto. Aquí estoy si necesitas algo más.','¡Muy bien! Quedo atento.']);
+ if(/^(chao|adios|hasta luego|hasta manana|nos vemos)$/.test(n))return '¡Que estés muy bien! Aquí te espero.';
+ if(/^(hola|buenos dias|buenas tardes|buenas noches|buenas)$/.test(n))return '¡Hola! ¿En qué te puedo ayudar?';
+ return null}
+async function preguntar(q){const c=cortesia(q)||comando(q);if(c){S.chat.push({r:'u',c:q},{r:'a',c});save();render();hablar(c);return}
+ if(!S.cfg.key){const a='Disculpa, no te entendí. Empieza con «Recuérdame», «Agéndame», «Anota» o «Tarea». Por ejemplo: «Recuérdame el jueves llamar al banco».';S.chat.push({r:'u',c:q},{r:'a',c:a});save();render();hablar(a);return}
+ S.chat.push({r:'u',c:q});save();C.esp=1;render();const m=[];
+ S.chat.slice(-12).forEach(x=>{const role=x.r=='u'?'user':'assistant';if(m.length&&m[m.length-1].role==role)m[m.length-1].content+='\n'+x.c;else m.push({role,content:x.c})});while(m.length&&m[0].role!='user')m.shift();
+ try{const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':S.cfg.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-sonnet-5-5',max_tokens:1000,system:'Eres el agente personal del usuario. Responde en español de Colombia, cordial, claro, breve y con pasos concretos. Hoy es '+new Date().toLocaleDateString('es-CO',{dateStyle:'full'})+'. Datos del usuario: '+JSON.stringify(resumen()),messages:m})}),j=await r.json();
+  const tx=j.content?.[0]?.text;S.chat.push({r:'a',c:tx||'Error: '+(j.error?.message||r.status)});if(tx)hablar(tx)}catch(e){S.chat.push({r:'a',c:'No pude conectarme. Revisa tu internet y tu clave.'})}
+ C.esp=0;save();render()}
+const F={tarea:d=>add('tareas',{t:d.t,h:false}),cita:d=>add('citas',{t:d.t,d:d.d}),fecha:d=>add('fechas',{t:d.t,d:d.d,rep:!!d.rep}),
+ pago:d=>add('pagos',{t:d.t,tipo:d.tipo,dia:+d.dia,corte:d.corte?+d.corte:0,monto:d.monto?+d.monto:0,pagado:{}}),
+ chat:d=>preguntar(d.q),
+ saludo(d){$('#ov').hidden=true;const q=(d.q||'').trim();if(q){V0='asistente';render();preguntar(q)}},
+ async limpiar(d){const ids=Object.keys(d);if(!ids.length)return;if(!confirm(`¿Enviar ${ids.length} correos a la papelera? Podrás recuperarlos en Gmail durante 30 días.`))return;
+  let ok=0;for(const id of ids){try{await G('messages/'+id+'/trash',{method:'POST'});ok++}catch(e){}}
+  C.b=C.b.filter(m=>!ids.includes(m.id));C.msg=ok+' correos enviados a la papelera.';render()}};
+const act={go:i=>{V0=i;render()},ir:i=>{$('#ov').hidden=true;V0=i;render()},cerrar:()=>{$('#ov').hidden=true;try{speechSynthesis.cancel();rec&&rec.abort()}catch(e){}},
+ mic:()=>escuchar(oyente),probar:()=>hablar('Hola, soy tu agente. ¿Qué quieres que haga por ti?'),del:i=>{const[k,id]=i.split(':');S[k]=S[k].filter(x=>x.id!=id);save();render()},
+ chk:i=>{const t=S.tareas.find(x=>x.id==i);t.h=!t.h;save();render()},
+ pagar:i=>{const p=S.pagos.find(x=>x.id==i);p.pagado[ym(hoy())]=true;save();render()},
+ conectar(){const id=S.cfg.cid;if(!id){alert('Primero pega tu Client ID en Ajustes.');return}
+  const go=()=>google.accounts.oauth2.initTokenClient({client_id:id,scope:'https://www.googleapis.com/auth/gmail.modify',callback:r=>{if(r.access_token){tok=r.access_token;render()}}}).requestAccessToken();
+  if(window.google&&google.accounts)go();else{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=go;document.head.appendChild(s)}},
+ async revisar(){C.msg='Revisando tu correo…';render();
+  try{const a=await lista('in:spam',15),b=await lista('in:inbox (category:promotions OR category:social)',25);C.b=a.concat(b);C.i=await lista('in:inbox is:unread -category:promotions -category:social',10);C.msg=''}
+  catch(e){C.msg='No pude leer el correo ('+e.message+'). Vuelve a conectar Gmail.';tok=null}render()},
+ notif:()=>Notification.requestPermission().then(avisar),
+ exp(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({...S,cfg:{},chat:[]})],{type:'application/json'}));a.download='mi-agente-respaldo.json';a.click()},
+ imp:()=>$('#imp').click()};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&act[b.dataset.a])act[b.dataset.a](b.dataset.i,b)});
+document.addEventListener('submit',e=>{const f=e.target.dataset.f;if(!f)return;e.preventDefault();F[f](Object.fromEntries(new FormData(e.target)))});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.c){S.cfg[t.dataset.c]=t.value.trim();save()}
+ if(t.dataset.k){S.cfg[t.dataset.k]=t.checked?'1':'0';save()}
+ if(t.id=='imp'&&t.files[0])t.files[0].text().then(x=>{try{const j=JSON.parse(x);if(!j.tareas||!j.pagos)throw 0;S={...S,...j,cfg:S.cfg};save();render()}catch(_){alert('El archivo no es un respaldo válido.')}})});
+function avisar(){if(!('Notification'in window)||Notification.permission!='granted')return;const k=hoy().toDateString();if(S.cfg.av==k)return;
+ const p=eventos().filter(x=>dias(x.d)<=1);if(!p.length)return;S.cfg.av=k;save();
+ navigator.serviceWorker.ready.then(r=>r.showNotification('Mi Agente',{body:p.slice(0,4).map(x=>x.t+' · '+rel(dias(x.d))).join('\n'),icon:'icon-192.png'}))}
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+render();avisar();saludo();setInterval(avisar,36e5);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible')saludo()});
+document.addEventListener('keydown',e=>{if(e.key=='Escape')$('#ov').hidden=true});
+</script></body></html>
